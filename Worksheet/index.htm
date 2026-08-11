@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Rockfish Church Office | Intern Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#2D2A3D; --ink-soft:#6B6980; --ink-faint:#9997AD;
+    --paper:#F5F6FB; --surface:#FFFFFF;
+    --sky:#6D93C4; --sky-deep:#5580B0; --sky-tint:#E7EEF7;
+    --violet:#6C5A96; --violet-deep:#564A78; --violet-tint:#EDEAF5;
+    --candle:#C9974B; --candle-deep:#B08239; --candle-tint:#FBF2E0;
+    --sage:#6E9179; --sage-deep:#587A64; --sage-tint:#E8F1EA;
+    --rose:#B2564F; --rose-deep:#954841; --rose-tint:#F7E9E7;
+    --border:#E3E6F0; --shadow:rgba(45,42,61,0.10);
+    --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:var(--font-display); color:var(--ink); margin:0; font-weight:600; }
+  p{ margin:0; }
+  button{ font-family:inherit; }
+  input,select,textarea{ font-family:inherit; font-size:15px; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  .hidden{ display:none !important; }
+  a{ color:var(--violet); }
+
+  /* focus visibility */
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
+    outline:2.5px solid var(--violet); outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  /* ============ LAYOUT SHELLS ============ */
+  .view{ min-height:100vh; }
+  .container{ max-width:1080px; margin:0 auto; padding:28px 20px 80px; }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; background:var(--surface); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:20;
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:12px; }
+  .topbar-brand .brand-name{ font-family:var(--font-display); font-weight:600; font-size:19px; line-height:1.1; }
+  .topbar-brand .brand-sub{ font-size:12px; color:var(--ink-soft); letter-spacing:.02em; }
+  .topbar-user{ display:flex; align-items:center; gap:14px; }
+  .topbar-user .who{ text-align:right; }
+  .topbar-user .who-name{ font-weight:600; font-size:14px; }
+  .topbar-user .who-role{ font-size:11.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; }
+
+  .arch-mark{ display:block; flex-shrink:0; }
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; border-radius:12px; padding:11px 20px; font-weight:600; font-size:14.5px;
+    cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, background .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  .btn-primary{ background:var(--violet); color:#fff; box-shadow:0 2px 8px rgba(108,90,150,.28); }
+  .btn-primary:hover:not(:disabled){ background:var(--violet-deep); box-shadow:0 4px 14px rgba(108,90,150,.35); }
+  .btn-sky{ background:var(--sky); color:#fff; box-shadow:0 2px 8px rgba(109,147,196,.3); }
+  .btn-sky:hover:not(:disabled){ background:var(--sky-deep); }
+  .btn-secondary{ background:var(--violet-tint); color:var(--violet-deep); }
+  .btn-secondary:hover:not(:disabled){ background:#e3ddf3; }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--border); }
+  .btn-ghost:hover:not(:disabled){ background:var(--paper); color:var(--ink); }
+  .btn-danger{ background:var(--rose); color:#fff; }
+  .btn-danger:hover:not(:disabled){ background:var(--rose-deep); }
+  .btn-warning{ background:var(--candle); color:#fff; }
+  .btn-warning:hover:not(:disabled){ background:var(--candle-deep); }
+  .btn-block{ width:100%; }
+  .btn-sm{ padding:7px 12px; font-size:13px; border-radius:9px; }
+
+  /* Signature arch button — used only for the primary clock action */
+  .arch-btn{
+    border-radius:999px 999px 16px 16px; padding:22px 56px; font-size:17px;
+    letter-spacing:.01em; box-shadow:0 8px 22px rgba(108,90,150,.32);
+  }
+  .arch-btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 12px 26px rgba(108,90,150,.4); }
+  .arch-btn:active{ transform:translateY(0); }
+
+  /* ============ FORMS ============ */
+  label{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .field{ margin-bottom:16px; }
+  input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{
+    width:100%; padding:11px 13px; border:1.5px solid var(--border); border-radius:10px;
+    background:var(--surface); color:var(--ink); transition:border-color .15s ease;
+  }
+  input:focus,select:focus,textarea:focus{ border-color:var(--violet); }
+  textarea{ resize:vertical; min-height:80px; line-height:1.5; }
+  .error-text{ color:var(--rose-deep); font-size:13px; margin-top:8px; min-height:1px; }
+  .hint-text{ color:var(--ink-soft); font-size:12.5px; margin-top:6px; }
+
+  /* ============ CARDS ============ */
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; margin-bottom:20px; box-shadow:0 1px 3px var(--shadow); }
+  .section-header{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .section-header h2{ font-size:19px; }
+
+  /* ============ LOGIN ============ */
+  .login-view{ display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; background:
+    radial-gradient(ellipse 60% 50% at 50% -10%, var(--sky-tint), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 100%, var(--violet-tint), transparent), var(--paper); }
+  .login-card{ width:100%; max-width:420px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:36px 32px; box-shadow:0 16px 44px rgba(45,42,61,.14); animation:riseIn .5s ease both; }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+  .brand{ text-align:center; margin-bottom:28px; }
+  .brand .arch-mark{ margin:0 auto 14px; }
+  .brand h1{ font-size:24px; }
+  .brand p{ color:var(--ink-soft); font-size:13.5px; margin-top:4px; }
+
+  .login-tabs{ display:flex; background:var(--paper); border-radius:12px; padding:4px; margin-bottom:22px; }
+  .tab-btn{ flex:1; border:none; background:transparent; padding:9px; border-radius:9px; font-weight:600; font-size:13.5px; color:var(--ink-soft); cursor:pointer; transition:all .15s ease; }
+  .tab-btn.active{ background:var(--surface); color:var(--violet-deep); box-shadow:0 1px 4px var(--shadow); }
+
+  .intern-chip-list{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; max-height:160px; overflow-y:auto; padding:2px; }
+  .intern-chip{ border:1.5px solid var(--border); background:var(--paper); padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer; transition:all .15s ease; color:var(--ink); }
+  .intern-chip:hover{ border-color:var(--violet); color:var(--violet-deep); background:var(--violet-tint); }
+  .intern-chip.selected{ background:var(--violet); color:#fff; border-color:var(--violet); }
+  .empty-note{ color:var(--ink-faint); font-size:13px; padding:8px 2px; }
+  .divider{ display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-size:12px; margin:18px 0 14px; text-transform:uppercase; letter-spacing:.08em; }
+  .divider::before,.divider::after{ content:''; flex:1; height:1px; background:var(--border); }
+
+  /* ============ STATUS / CLOCK HERO ============ */
+  .clock-card{ text-align:center; padding:36px 24px; background:linear-gradient(180deg, var(--sky-tint), var(--surface) 60%); }
+  .clock-greeting{ font-family:var(--font-display); font-size:23px; margin-bottom:2px; }
+  .clock-date{ color:var(--ink-soft); font-size:13.5px; margin-bottom:24px; }
+  .status-pill{ display:inline-flex; align-items:center; gap:7px; padding:6px 16px; border-radius:999px; font-size:12.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; margin-bottom:18px; }
+  .status-pill .dot{ width:7px; height:7px; border-radius:50%; }
+  .status-ready{ background:var(--sky-tint); color:var(--sky-deep); }
+  .status-ready .dot{ background:var(--sky); }
+  .status-in{ background:var(--sage-tint); color:var(--sage-deep); }
+  .status-in .dot{ background:var(--sage); animation:pulse 1.6s infinite; }
+  .status-done{ background:var(--violet-tint); color:var(--violet-deep); }
+  .status-done .dot{ background:var(--violet); }
+  .status-stale{ background:var(--candle-tint); color:var(--candle-deep); }
+  .status-stale .dot{ background:var(--candle); }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  .clock-timer{ font-family:var(--font-mono); font-size:15px; color:var(--ink-soft); margin:6px 0 22px; }
+  .clock-timer .big{ font-size:15px; font-weight:600; color:var(--ink); }
+  .clock-summary{ font-family:var(--font-mono); font-size:15px; color:var(--ink); margin:8px 0 22px; }
+  .clock-summary .arrow{ color:var(--ink-faint); margin:0 8px; }
+
+  .stale-panel{ margin-top:22px; padding:18px; background:var(--candle-tint); border-radius:var(--radius-md); text-align:left; }
+  .stale-panel p{ font-size:13.5px; color:var(--candle-deep); margin-bottom:12px; line-height:1.5; }
+  .stale-panel .row{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .stale-panel .field{ margin-bottom:0; flex:1; min-width:140px; }
+
+  /* ============ STAT GRID ============ */
+  .stats-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px; margin-bottom:20px; }
+  .stat-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:18px; box-shadow:0 1px 3px var(--shadow); }
+  .stat-card .label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); font-weight:600; margin-bottom:8px; }
+  .stat-card .value{ font-family:var(--font-mono); font-size:26px; font-weight:600; color:var(--violet-deep); }
+  .stat-card .value.sky{ color:var(--sky-deep); }
+  .stat-card .value.sage{ color:var(--sage-deep); }
+  .stat-card .value.candle{ color:var(--candle-deep); }
+  .stat-card .sub{ font-size:12px; color:var(--ink-faint); margin-top:3px; }
+
+  /* ============ FILTER BAR ============ */
+  .filter-bar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .filter-bar select, .filter-bar input{ width:auto; min-width:130px; padding:9px 11px; font-size:13.5px; }
+  .filter-bar input[type=text]{ min-width:180px; }
+  .filter-summary{ font-size:12.5px; color:var(--ink-soft); margin-top:10px; }
+
+  /* ============ TABLES ============ */
+  .table-wrap{ overflow-x:auto; margin-top:6px; border:1px solid var(--border); border-radius:var(--radius-md); }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:640px; }
+  thead th{ text-align:left; background:var(--paper); color:var(--ink-soft); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; padding:11px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr.clickable{ cursor:pointer; transition:background .12s ease; }
+  tbody tr.clickable:hover{ background:var(--paper); }
+  td.truncate{ max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  tr.expanded td.truncate{ white-space:normal; max-width:none; }
+  .cell-time{ font-family:var(--font-mono); white-space:nowrap; }
+  .cell-hours{ font-family:var(--font-mono); font-weight:600; white-space:nowrap; }
+  .empty-row td{ text-align:center; color:var(--ink-faint); padding:34px 14px; font-size:13.5px; }
+  .row-actions{ display:flex; gap:6px; }
+  .icon-btn{ border:none; background:transparent; cursor:pointer; padding:5px 7px; border-radius:7px; color:var(--ink-faint); font-size:14px; transition:all .12s ease; }
+  .icon-btn:hover{ background:var(--rose-tint); color:var(--rose-deep); }
+
+  /* ============ BADGES ============ */
+  .badge{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+  .badge-sage{ background:var(--sage-tint); color:var(--sage-deep); }
+  .badge-candle{ background:var(--candle-tint); color:var(--candle-deep); }
+  .badge-faint{ background:var(--paper); color:var(--ink-faint); }
+
+  /* ============ MANAGE INTERNS ============ */
+  .manage-row{ display:flex; gap:10px; margin-bottom:16px; }
+  .manage-row input{ flex:1; }
+  .intern-manage-list{ display:flex; flex-direction:column; gap:2px; }
+  .intern-manage-item{ display:flex; align-items:center; justify-content:space-between; padding:12px 4px; border-bottom:1px solid var(--border); }
+  .intern-manage-item:last-child{ border-bottom:none; }
+  .intern-manage-item .name{ font-weight:600; font-size:14px; }
+  .intern-manage-item .meta{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .intern-manage-item .badge-live{ background:var(--sage-tint); color:var(--sage-deep); font-size:10.5px; padding:2px 8px; border-radius:999px; font-weight:700; margin-left:8px; }
+
+  /* ============ CHART ============ */
+  .chart-wrap{ position:relative; height:240px; margin-top:8px; }
+
+  /* ============ MODALS ============ */
+  .modal{ position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .modal-backdrop{ position:absolute; inset:0; background:rgba(45,42,61,.45); backdrop-filter:blur(2px); }
+  .modal-content{ position:relative; background:var(--surface); border-radius:var(--radius-lg); padding:28px; width:100%; max-width:520px; max-height:88vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.25); animation:modalIn .22s ease both; }
+  @keyframes modalIn{ from{opacity:0; transform:scale(.96) translateY(8px);} to{opacity:1; transform:scale(1) translateY(0);} }
+  .modal-content.report-content{ max-width:720px; }
+  .modal-title{ font-size:19px; margin-bottom:4px; }
+  .modal-subtitle{ color:var(--ink-soft); font-size:13.5px; margin-bottom:20px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:22px; }
+  .modal-actions.top{ margin-top:0; margin-bottom:20px; justify-content:flex-start; }
+
+  /* ============ TOAST ============ */
+  #toastContainer{ position:fixed; bottom:22px; left:50%; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+  .toast{ background:var(--ink); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.25); animation:toastIn .25s ease both; max-width:90vw; }
+  .toast.warning{ background:var(--candle-deep); }
+  .toast.error{ background:var(--rose-deep); }
+  @keyframes toastIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ============ STORAGE WARNING BANNER ============ */
+  #storageWarningBanner{ background:var(--candle); color:#fff; text-align:center; padding:9px 16px; font-size:13px; font-weight:500; }
+
+  /* ============ PRINTABLE REPORT ============ */
+  .report-header{ display:flex; align-items:center; gap:14px; padding-bottom:18px; border-bottom:2px solid var(--ink); margin-bottom:18px; }
+  .report-header h1{ font-size:20px; }
+  .report-header p{ color:var(--ink-soft); font-size:12.5px; margin-top:2px; }
+  .report-meta{ display:flex; flex-wrap:wrap; gap:4px 28px; margin-bottom:18px; font-size:13.5px; }
+  .report-meta strong{ font-weight:700; }
+  table.report-table{ width:100%; border-collapse:collapse; font-size:13px; min-width:0; }
+  table.report-table th{ text-align:left; background:var(--paper); padding:9px 10px; font-size:11px; text-transform:uppercase; letter-spacing:.04em; border-bottom:1.5px solid var(--ink); }
+  table.report-table td{ padding:9px 10px; border-bottom:1px solid var(--border); font-family:var(--font-mono); font-size:12.5px; }
+  table.report-table td.wide{ font-family:var(--font-body); }
+  table.report-table tfoot td{ font-weight:700; border-top:2px solid var(--ink); border-bottom:none; font-family:var(--font-mono); }
+  .report-signatures{ display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:52px; }
+  .sig-line{ border-top:1.3px solid var(--ink-soft); padding-top:6px; font-size:12px; color:var(--ink-soft); }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #reportPrintArea, #reportPrintArea *{ visibility:visible; }
+    #reportPrintArea{ position:absolute; left:0; top:0; width:100%; padding:0; }
+    .no-print{ display:none !important; }
+    .modal-backdrop{ display:none !important; }
+    .modal-content{ box-shadow:none; max-height:none; overflow:visible; padding:0; }
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:720px){
+    .container{ padding:20px 14px 70px; }
+    .topbar{ padding:12px 16px; }
+    .topbar-brand .brand-sub{ display:none; }
+    .clock-card{ padding:28px 16px; }
+    .arch-btn{ padding:18px 38px; font-size:15.5px; width:100%; }
+    .stats-grid{ grid-template-columns:repeat(2,1fr); }
+    .report-signatures{ grid-template-columns:1fr; }
+    .filter-bar{ width:100%; }
+    .filter-bar select,.filter-bar input{ flex:1; min-width:0; }
+    .modal-content{ padding:20px; }
+    .section-header{ flex-direction:column; align-items:flex-start; }
+  }
+  @media (max-width:480px){
+    .stats-grid{ grid-template-columns:1fr 1fr; }
+    .login-card{ padding:28px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="storageWarningBanner" class="hidden">⚠️ Storage isn't available in this environment right now — your data will only be kept for this browser session and won't be saved after a refresh.</div>
+<div id="toastContainer"></div>
+
+<!-- ======================= LOGIN VIEW ======================= -->
+<div id="loginView" class="view login-view">
+  <div class="login-card">
+    <div class="brand">
+      <svg class="arch-mark" width="52" height="52" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 42V22C12 15.373 17.373 10 24 10C30.627 10 36 15.373 36 22V42H12Z" fill="url(#archGrad)"/>
+        <circle cx="24" cy="6.5" r="2.5" fill="#C9974B"/>
+        <defs>
+          <linearGradient id="archGrad" x1="12" y1="10" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#6C5A96"/>
+            <stop offset="1" stop-color="#6D93C4"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <h1>Rockfish Church</h1>
+      <p>Intern Attendance Portal</p>
+    </div>
+
+    <div class="login-tabs">
+      <button class="tab-btn active" id="loginTabInternBtn" type="button">Intern Login</button>
+      <button class="tab-btn" id="loginTabAdminBtn" type="button">Admin Login</button>
+    </div>
+
+    <div id="loginInternPanel" class="login-panel">
+      <label>Select your name</label>
+      <div id="loginInternChipList" class="intern-chip-list"></div>
+
+      <div class="divider">or join as a new intern</div>
+      <div class="field" style="margin-bottom:10px;">
+        <input id="loginNewInternNameInput" type="text" placeholder="Type your full name" autocomplete="off" />
+      </div>
+      <button id="loginInternSubmitBtn" class="btn btn-primary btn-block" type="button">Continue</button>
+      <p id="loginInternError" class="error-text"></p>
+    </div>
+
+    <div id="loginAdminPanel" class="login-panel hidden">
+      <div class="field">
+        <label>Admin Password</label>
+        <input id="loginAdminPasswordInput" type="password" placeholder="Enter admin password" autocomplete="off" />
+      </div>
+      <button id="loginAdminSubmitBtn" class="btn btn-primary btn-block" type="button">Log In as Admin</button>
+      <p id="loginAdminError" class="error-text"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= INTERN VIEW ======================= -->
+<div id="internView" class="view hidden">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="arch-mark" width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 42V22C12 15.373 17.373 10 24 10C30.627 10 36 15.373 36 22V42H12Z" fill="url(#archGrad2)"/>
+        <circle cx="24" cy="6.5" r="2.5" fill="#C9974B"/>
+        <defs><linearGradient id="archGrad2" x1="12" y1="10" x2="36" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#6C5A96"/><stop offset="1" stop-color="#6D93C4"/></linearGradient></defs>
+      </svg>
+      <div>
+        <div class="brand-name">Rockfish Church</div>
+        <div class="brand-sub">Intern Attendance</div>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="who">
+        <div class="who-name" id="internUserNameDisplay">—</div>
+        <div class="who-role">Intern</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="internLogoutBtn" type="button">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Clock hero -->
+    <section class="card clock-card">
+      <div class="clock-greeting" id="internGreetingText">Hello!</div>
+      <div class="clock-date" id="internDateText"></div>
+
+      <div id="internStatusPill" class="status-pill status-ready"><span class="dot"></span><span id="internStatusPillText">Ready to Clock In</span></div>
+      <div id="internClockTimer" class="clock-timer hidden">Time elapsed: <span class="big" id="internClockTimerValue">0h 00m</span></div>
+      <div id="internClockSummary" class="clock-summary hidden"></div>
+      <br/>
+      <button id="internClockActionBtn" class="btn btn-primary arch-btn" type="button">Clock In</button>
+
+      <div id="internStalePanel" class="stale-panel hidden">
+        <p id="internStaleText"></p>
+        <div class="row">
+          <div class="field">
+            <label>Actual clock-out time</label>
+            <input type="time" id="internStaleTimeInput" />
+          </div>
+          <button class="btn btn-warning" id="internResolveStaleBtn" type="button">Close That Session</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Today</div>
+        <div class="value sky" id="internStatToday">0h 00m</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">This Week</div>
+        <div class="value" id="internStatWeek">0h 00m</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">This Month</div>
+        <div class="value sage" id="internStatMonth">0h 00m</div>
+      </div>
+    </section>
+
+    <!-- Chart -->
+    <section class="card">
+      <div class="section-header"><h2>This Week at a Glance</h2></div>
+      <div class="chart-wrap"><canvas id="internChartCanvas"></canvas></div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <div class="section-header">
+        <h2>My Attendance History</h2>
+        <div class="filter-bar">
+          <select id="internFilterRangeSelect">
+            <option value="all">All Time</option>
+            <option value="week" selected>This Week</option>
+            <option value="month">This Month</option>
+            <option value="custom">Custom Range</option>
+          </select>
+          <input type="date" id="internFilterStartDate" class="hidden" />
+          <input type="date" id="internFilterEndDate" class="hidden" />
+        </div>
+      </div>
+      <p class="hint-text" style="margin-bottom:10px;">Tap any row to add or edit that day's work log.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Time In</th><th>Time Out</th><th>Hours</th><th>Tasks Completed</th><th>Log</th></tr></thead>
+          <tbody id="internHistoryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Report -->
+    <section class="card">
+      <h2 style="margin-bottom:16px;">Printable Report</h2>
+      <div class="filter-bar" style="margin-bottom:6px;">
+        <select id="internReportRangeSelect">
+          <option value="week">This Week</option>
+          <option value="month" selected>This Month</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <input type="date" id="internReportStartDate" class="hidden" />
+        <input type="date" id="internReportEndDate" class="hidden" />
+        <button class="btn btn-secondary" id="internGenerateReportBtn" type="button">Generate Report</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= ADMIN VIEW ======================= -->
+<div id="adminView" class="view hidden">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="arch-mark" width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 42V22C12 15.373 17.373 10 24 10C30.627 10 36 15.373 36 22V42H12Z" fill="url(#archGrad3)"/>
+        <circle cx="24" cy="6.5" r="2.5" fill="#C9974B"/>
+        <defs><linearGradient id="archGrad3" x1="12" y1="10" x2="36" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#6C5A96"/><stop offset="1" stop-color="#6D93C4"/></linearGradient></defs>
+      </svg>
+      <div>
+        <div class="brand-name">Rockfish Church</div>
+        <div class="brand-sub">Admin Console</div>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="who">
+        <div class="who-name" id="adminUserNameDisplay">Admin</div>
+        <div class="who-role">Administrator</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="adminLogoutBtn" type="button">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card"><div class="label">Total Interns</div><div class="value" id="adminStatTotalInterns">0</div></div>
+      <div class="stat-card"><div class="label">Clocked In Now</div><div class="value sage" id="adminStatClockedIn">0</div></div>
+      <div class="stat-card"><div class="label">Hours This Week</div><div class="value sky" id="adminStatWeekHours">0h 00m</div></div>
+      <div class="stat-card"><div class="label">Hours This Month</div><div class="value candle" id="adminStatMonthHours">0h 00m</div></div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Hours by Intern</h2>
+        <select id="adminChartRangeSelect">
+          <option value="week" selected>This Week</option>
+          <option value="month">This Month</option>
+        </select>
+      </div>
+      <div class="chart-wrap"><canvas id="adminChartCanvas"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>All Attendance Records</h2>
+      </div>
+      <div class="filter-bar">
+        <select id="adminFilterInternSelect"><option value="all">All Interns</option></select>
+        <select id="adminFilterRangeSelect">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="week" selected>This Week</option>
+          <option value="month">This Month</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <input type="date" id="adminFilterStartDate" class="hidden" />
+        <input type="date" id="adminFilterEndDate" class="hidden" />
+        <input type="text" id="adminFilterSearchInput" placeholder="Search tasks or notes…" />
+      </div>
+      <p class="filter-summary" id="adminFilterSummary"></p>
+      <p class="hint-text" style="margin-bottom:8px;">Tap a row to expand full tasks and notes.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Intern</th><th>Time In</th><th>Time Out</th><th>Hours</th><th>Tasks / Notes</th><th></th></tr></thead>
+          <tbody id="adminRecordsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-bottom:16px;">Manage Interns</h2>
+      <div class="manage-row">
+        <input type="text" id="adminNewInternInput" placeholder="Add an intern by name" />
+        <button class="btn btn-secondary" id="adminAddInternBtn" type="button">Add Intern</button>
+      </div>
+      <div class="intern-manage-list" id="adminInternManageList"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-bottom:16px;">Generate Printable Report</h2>
+      <div class="field" style="max-width:260px;">
+        <label>Report Type</label>
+        <select id="adminReportTypeSelect">
+          <option value="individual">Individual Intern</option>
+          <option value="summary">Summary — All Interns</option>
+        </select>
+      </div>
+      <div class="field hidden" id="adminReportInternWrap" style="max-width:260px;">
+        <label>Intern</label>
+        <select id="adminReportInternSelect"></select>
+      </div>
+      <div class="filter-bar" style="margin-bottom:6px;">
+        <select id="adminReportRangeSelect">
+          <option value="week">This Week</option>
+          <option value="month" selected>This Month</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <input type="date" id="adminReportStartDate" class="hidden" />
+        <input type="date" id="adminReportEndDate" class="hidden" />
+        <button class="btn btn-secondary" id="adminGenerateReportBtn" type="button">Generate Report</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-bottom:16px;">Admin Settings</h2>
+      <div class="field" style="max-width:320px;">
+        <label>Change Admin Password</label>
+        <input type="password" id="adminNewPasswordInput" placeholder="New password" autocomplete="off" />
+      </div>
+      <button class="btn btn-secondary" id="adminChangePasswordBtn" type="button">Update Password</button>
+      <p class="hint-text" id="adminChangePasswordMsg"></p>
+    </section>
+  </main>
+</div>
+
+<!-- ======================= WORK LOG MODAL ======================= -->
+<div id="worklogModal" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <h3 class="modal-title">Log Your Work</h3>
+    <p class="modal-subtitle" id="worklogModalSubtitle"></p>
+    <div class="field">
+      <label>Tasks Completed <span style="color:var(--rose-deep);">*</span></label>
+      <textarea id="worklogTasksInput" placeholder="e.g. Organized volunteer database, prepped Sunday bulletin, answered office calls…"></textarea>
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="worklogNotesInput" placeholder="Anything else worth mentioning about today…"></textarea>
+    </div>
+    <p class="error-text" id="worklogError"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="worklogSkipBtn" type="button">Skip for Now</button>
+      <button class="btn btn-primary" id="worklogSaveBtn" type="button">Save Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= REPORT MODAL ======================= -->
+<div id="reportModal" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content report-content">
+    <div class="modal-actions top no-print">
+      <button class="btn btn-primary" id="printReportBtn" type="button">🖨️ Print / Save as PDF</button>
+      <button class="btn btn-ghost" id="closeReportModalBtn" type="button">Close</button>
+    </div>
+    <div id="reportPrintArea"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// Rockfish Church — Intern Attendance System
+// ============================================================
+
+// ---------- CONSTANTS ----------
+const STORAGE_KEYS = { INTERNS:'interns-list', ATTENDANCE:'attendance-records', ADMIN:'admin-config' };
+const DEFAULT_ADMIN_PASSWORD = 'RockfishAdmin2026';
+const POLL_MS = 30000;
+
+// ---------- STATE ----------
+const state = {
+  interns: [],            // [{name, joinedDate}]
+  records: [],             // [{id, internName, date, clockIn, clockOut, tasksCompleted, notes, totalHours, logSubmitted}]
+  adminPassword: DEFAULT_ADMIN_PASSWORD,
+  currentUser: null,       // {type:'intern'|'admin', name}
+  storageAvailable: true,
+  liveTimerHandle: null,
+  pollHandle: null,
+  charts: { intern:null, admin:null },
+  selectedLoginChip: null,
+  activeWorklogRecordId: null
+};
+
+// ---------- STORAGE HELPERS ----------
+async function storageGet(key, shared){
+  if (typeof window.storage === 'undefined') return null;
+  try{ const res = await window.storage.get(key, shared); return res ? res.value : null; }
+  catch(e){ return null; }
+}
+async function storageSet(key, value, shared){
+  if (typeof window.storage === 'undefined') return false;
+  try{ const res = await window.storage.set(key, value, shared); return !!res; }
+  catch(e){ console.error('storage set failed', e); return false; }
+}
+
+async function loadAllData(){
+  state.storageAvailable = (typeof window.storage !== 'undefined');
+  if (!state.storageAvailable){ document.getElementById('storageWarningBanner').classList.remove('hidden'); return; }
+  try{
+    const [internsRaw, recordsRaw, adminRaw] = await Promise.all([
+      storageGet(STORAGE_KEYS.INTERNS, true),
+      storageGet(STORAGE_KEYS.ATTENDANCE, true),
+      storageGet(STORAGE_KEYS.ADMIN, true)
+    ]);
+    state.interns = internsRaw ? JSON.parse(internsRaw) : [];
+    state.records = recordsRaw ? JSON.parse(recordsRaw) : [];
+    const cfg = adminRaw ? JSON.parse(adminRaw) : null;
+    state.adminPassword = (cfg && cfg.password) ? cfg.password : DEFAULT_ADMIN_PASSWORD;
+  }catch(e){ console.error('load failed', e); }
+}
+async function refreshRecordsOnly(){
+  if (!state.storageAvailable) return;
+  const raw = await storageGet(STORAGE_KEYS.ATTENDANCE, true);
+  if (raw){ try{ state.records = JSON.parse(raw); }catch(e){} }
+}
+async function refreshInternsOnly(){
+  if (!state.storageAvailable) return;
+  const raw = await storageGet(STORAGE_KEYS.INTERNS, true);
+  if (raw){ try{ state.interns = JSON.parse(raw); }catch(e){} }
+}
+async function persistInterns(){
+  state.interns.sort((a,b)=>a.name.localeCompare(b.name));
+  const ok = await storageSet(STORAGE_KEYS.INTERNS, JSON.stringify(state.interns), true);
+  if (!ok && state.storageAvailable) showToast('Could not save just now — changes are kept for this session only.', 'warning');
+}
+async function persistRecords(){
+  const ok = await storageSet(STORAGE_KEYS.ATTENDANCE, JSON.stringify(state.records), true);
+  if (!ok && state.storageAvailable) showToast('Could not save just now — changes are kept for this session only.', 'warning');
+}
+async function persistAdminConfig(){
+  await storageSet(STORAGE_KEYS.ADMIN, JSON.stringify({password: state.adminPassword}), true);
+}
+
+// ---------- UTILS ----------
+function pad(n){ return n.toString().padStart(2,'0'); }
+function todayStr(){ return dateStrFrom(new Date()); }
+function dateStrFrom(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function formatDateDisplay(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+function formatDateShort(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-US',{ month:'short', day:'numeric'});
+}
+function formatTime(ts){ return ts ? new Date(ts).toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) : '—'; }
+function calcHours(inMs, outMs){ return Math.max(0, (outMs - inMs) / 3600000); }
+function formatDuration(hoursDecimal){
+  if (!hoursDecimal || hoursDecimal < 0) hoursDecimal = 0;
+  const totalMinutes = Math.round(hoursDecimal * 60);
+  const h = Math.floor(totalMinutes/60), m = totalMinutes % 60;
+  return `${h}h ${pad(m)}m`;
+}
+function genId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-'+Date.now()+'-'+Math.random().toString(36).slice(2); }
+function escapeHtml(str){
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function normalizeName(name){ return name.trim().toLowerCase().replace(/\s+/g,' '); }
+function findInternByName(name){ const key = normalizeName(name); return state.interns.find(i => normalizeName(i.name) === key); }
+
+function getMonday(d){
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = (day === 0) ? -6 : (1 - day);
+  date.setDate(date.getDate() + diff);
+  date.setHours(0,0,0,0);
+  return date;
+}
+function getWeekRange(d = new Date()){
+  const monday = getMonday(d);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+  return { start: dateStrFrom(monday), end: dateStrFrom(sunday) };
+}
+function getMonthRange(d = new Date()){
+  const start = new Date(d.getFullYear(), d.getMonth(), 1);
+  const end = new Date(d.getFullYear(), d.getMonth()+1, 0);
+  return { start: dateStrFrom(start), end: dateStrFrom(end) };
+}
+function inRange(dateStr, start, end){ return dateStr >= start && dateStr <= end; }
+function sumHours(records){ return records.reduce((s,r)=> s + (r.totalHours||0), 0); }
+
+function showToast(msg, type){
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' '+type : '');
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s ease'; setTimeout(()=>el.remove(), 300); }, 3400);
+}
+function setError(elId, msg){ document.getElementById(elId).textContent = msg || ''; }
+
+function populateSelectPreservingValue(selectEl, options, keepFirstAsDefault){
+  const prevValue = selectEl.value;
+  selectEl.innerHTML = options.map(o=>`<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+  const stillExists = options.some(o=>o.value===prevValue);
+  if (stillExists) selectEl.value = prevValue;
+  else if (!keepFirstAsDefault && options.length) selectEl.value = options[0].value;
+}
+
+// ---------- DATA QUERIES ----------
+function getInternRecords(name){
+  return state.records.filter(r=>r.internName===name).sort((a,b)=> b.date.localeCompare(a.date) || (b.clockIn - a.clockIn));
+}
+function getTodayRecord(internName){
+  const t = todayStr();
+  return state.records.find(r=>r.internName===internName && r.date===t) || null;
+}
+function getOpenRecord(internName){
+  const open = state.records.filter(r=>r.internName===internName && r.clockIn && !r.clockOut);
+  open.sort((a,b)=> b.clockIn - a.clockIn);
+  return open[0] || null;
+}
+function isInternClockedIn(name){ return !!getOpenRecord(name); }
+function getTodayHoursLive(name){
+  const r = getTodayRecord(name);
+  if (!r) return 0;
+  if (r.clockOut) return r.totalHours;
+  if (r.clockIn) return calcHours(r.clockIn, Date.now());
+  return 0;
+}
+function liveContribution(name, start, end){
+  // Only a session actively open FOR TODAY should count toward live totals.
+  // A stale, unresolved session from a previous day must not inflate hours.
+  const open = getOpenRecord(name);
+  if (open && open.date === todayStr() && inRange(open.date, start, end)) return calcHours(open.clockIn, Date.now());
+  return 0;
+}
+function getWeekTotal(name){ const {start,end}=getWeekRange(); return sumHours(getInternRecords(name).filter(r=>inRange(r.date,start,end) && r.clockOut)) + liveContribution(name,start,end); }
+function getMonthTotal(name){ const {start,end}=getMonthRange(); return sumHours(getInternRecords(name).filter(r=>inRange(r.date,start,end) && r.clockOut)) + liveContribution(name,start,end); }
+
+// ---------- VIEW SWITCHING ----------
+function switchView(view){
+  document.getElementById('loginView').classList.toggle('hidden', view!=='login');
+  document.getElementById('internView').classList.toggle('hidden', view!=='intern');
+  document.getElementById('adminView').classList.toggle('hidden', view!=='admin');
+  window.scrollTo(0,0);
+}
+
+// ---------- AUTH ----------
+function renderLoginInternChips(){
+  const wrap = document.getElementById('loginInternChipList');
+  if (!state.interns.length){
+    wrap.innerHTML = '<p class="empty-note">No interns yet — be the first to add your name below.</p>';
+    return;
+  }
+  wrap.innerHTML = state.interns.map(i=>
+    `<button type="button" class="intern-chip" data-name="${escapeHtml(i.name)}">${escapeHtml(i.name)}</button>`
+  ).join('');
+}
+
+async function handleInternLogin(name){
+  name = (name||'').trim();
+  if (!name){ setError('loginInternError','Please select or enter your name to continue.'); return; }
+  setError('loginInternError','');
+  await refreshInternsOnly();
+  let existing = findInternByName(name);
+  if (!existing){
+    existing = { name, joinedDate: todayStr() };
+    state.interns.push(existing);
+    await persistInterns();
+  }
+  await refreshRecordsOnly();
+  state.currentUser = { type:'intern', name: existing.name };
+  document.getElementById('internUserNameDisplay').textContent = existing.name;
+  document.getElementById('loginNewInternNameInput').value = '';
+  renderInternView();
+  switchView('intern');
+  startPolling();
+}
+
+function handleAdminLoginAttempt(password){
+  if ((password||'') === state.adminPassword){
+    setError('loginAdminError','');
+    state.currentUser = { type:'admin', name:'Admin' };
+    document.getElementById('loginAdminPasswordInput').value = '';
+    renderAdminView();
+    switchView('admin');
+    startPolling();
+  } else {
+    setError('loginAdminError','That password isn\'t right. Please try again.');
+  }
+}
+
+function logout(){
+  state.currentUser = null;
+  stopLiveTimer();
+  stopPolling();
+  switchView('login');
+  renderLoginInternChips();
+}
+
+// ---------- CLOCK IN / OUT ----------
+async function clockIn(){
+  const name = state.currentUser.name;
+  document.getElementById('internClockActionBtn').disabled = true;
+  await refreshRecordsOnly();
+  const open = getOpenRecord(name);
+  if (open){ showToast('You\'re already clocked in.', 'warning'); renderInternView(); return; }
+  const today = getTodayRecord(name);
+  if (today && today.clockOut){ showToast('You already completed your shift today.', 'warning'); renderInternView(); return; }
+  const rec = { id:genId(), internName:name, date:todayStr(), clockIn:Date.now(), clockOut:null, tasksCompleted:'', notes:'', totalHours:0, logSubmitted:false };
+  state.records.push(rec);
+  await persistRecords();
+  showToast('Clocked in at ' + formatTime(rec.clockIn) + '. Have a great shift!', 'success');
+  renderInternView();
+}
+
+async function clockOut(){
+  const name = state.currentUser.name;
+  document.getElementById('internClockActionBtn').disabled = true;
+  await refreshRecordsOnly();
+  const open = getOpenRecord(name);
+  if (!open || open.date !== todayStr()){ renderInternView(); return; }
+  open.clockOut = Date.now();
+  open.totalHours = calcHours(open.clockIn, open.clockOut);
+  await persistRecords();
+  showToast('Clocked out. You worked ' + formatDuration(open.totalHours) + ' today.', 'success');
+  renderInternView();
+  openWorklogModal(open.id);
+}
+
+async function resolveStaleSession(recordId, timeStr){
+  if (!timeStr){ showToast('Please choose the time you actually clocked out.', 'warning'); return; }
+  await refreshRecordsOnly();
+  const rec = state.records.find(r=>r.id===recordId);
+  if (!rec) return;
+  const [h,m] = timeStr.split(':').map(Number);
+  const outDate = new Date(rec.date + 'T00:00:00');
+  outDate.setHours(h, m, 0, 0);
+  const outMs = outDate.getTime();
+  if (outMs <= rec.clockIn){ showToast('That time is before your clock-in — please double check it.', 'warning'); return; }
+  rec.clockOut = outMs;
+  rec.totalHours = calcHours(rec.clockIn, outMs);
+  await persistRecords();
+  showToast('Session from ' + formatDateShort(rec.date) + ' closed. You can log that day\'s work below.', 'success');
+  renderInternView();
+  openWorklogModal(rec.id);
+}
+
+// ---------- WORK LOG ----------
+function openWorklogModal(recordId){
+  const rec = state.records.find(r=>r.id===recordId);
+  if (!rec) return;
+  state.activeWorklogRecordId = recordId;
+  document.getElementById('worklogModalSubtitle').textContent =
+    formatDateDisplay(rec.date) + ' · ' + (rec.clockOut ? formatDuration(rec.totalHours) + ' worked' : 'in progress');
+  document.getElementById('worklogTasksInput').value = rec.tasksCompleted || '';
+  document.getElementById('worklogNotesInput').value = rec.notes || '';
+  setError('worklogError','');
+  document.getElementById('worklogModal').classList.remove('hidden');
+}
+function closeWorklogModal(){
+  document.getElementById('worklogModal').classList.add('hidden');
+  state.activeWorklogRecordId = null;
+}
+async function submitWorklog(){
+  const recordId = state.activeWorklogRecordId;
+  const tasks = document.getElementById('worklogTasksInput').value.trim();
+  const notes = document.getElementById('worklogNotesInput').value.trim();
+  if (!tasks){ setError('worklogError','Please describe what you worked on before saving.'); return; }
+  await refreshRecordsOnly();
+  const rec = state.records.find(r=>r.id===recordId);
+  if (!rec) { closeWorklogModal(); return; }
+  rec.tasksCompleted = tasks;
+  rec.notes = notes;
+  rec.logSubmitted = true;
+  await persistRecords();
+  showToast('Work log saved. Thank you!', 'success');
+  closeWorklogModal();
+  renderInternView();
+  if (state.currentUser && state.currentUser.type==='admin') renderAdminView();
+}
+
+// ---------- LIVE TIMER ----------
+function startLiveTimer(clockInMs){
+  stopLiveTimer();
+  const tick = ()=>{
+    const el = document.getElementById('internClockTimerValue');
+    if (el) el.textContent = formatDuration(calcHours(clockInMs, Date.now()));
+    const statEl = document.getElementById('internStatToday');
+    if (statEl) statEl.textContent = formatDuration(calcHours(clockInMs, Date.now()));
+  };
+  tick();
+  state.liveTimerHandle = setInterval(tick, 1000);
+}
+function stopLiveTimer(){ if (state.liveTimerHandle){ clearInterval(state.liveTimerHandle); state.liveTimerHandle=null; } }
+
+// ---------- POLLING (keep multi-device data fresh) ----------
+function startPolling(){
+  stopPolling();
+  state.pollHandle = setInterval(async ()=>{
+    await refreshRecordsOnly();
+    await refreshInternsOnly();
+    if (state.currentUser && state.currentUser.type==='intern') renderInternView();
+    if (state.currentUser && state.currentUser.type==='admin') renderAdminView();
+  }, POLL_MS);
+}
+function stopPolling(){ if (state.pollHandle){ clearInterval(state.pollHandle); state.pollHandle=null; } }
+
+// ---------- INTERN VIEW RENDERING ----------
+function renderInternView(){
+  const name = state.currentUser.name;
+  document.getElementById('internUserNameDisplay').textContent = name;
+  const hour = new Date().getHours();
+  const greeting = hour<12 ? 'Good morning' : hour<18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('internGreetingText').textContent = `${greeting}, ${name.split(' ')[0]}!`;
+  document.getElementById('internDateText').textContent = formatDateDisplay(todayStr());
+
+  renderClockSection(name);
+  updateInternStats(name);
+  applyInternFilters();
+  renderInternChart(name);
+}
+
+function renderClockSection(name){
+  const open = getOpenRecord(name);
+  const pill = document.getElementById('internStatusPill');
+  const pillText = document.getElementById('internStatusPillText');
+  const actionBtn = document.getElementById('internClockActionBtn');
+  const timerBox = document.getElementById('internClockTimer');
+  const summaryBox = document.getElementById('internClockSummary');
+  const stalePanel = document.getElementById('internStalePanel');
+
+  pill.className = 'status-pill';
+  timerBox.classList.add('hidden');
+  summaryBox.classList.add('hidden');
+  stalePanel.classList.add('hidden');
+  actionBtn.classList.remove('hidden');
+  actionBtn.disabled = false;
+
+  if (open && open.date !== todayStr()){
+    pill.classList.add('status-stale'); pillText.textContent = 'Unfinished Session';
+    actionBtn.classList.add('hidden');
+    stalePanel.classList.remove('hidden');
+    document.getElementById('internStaleText').textContent =
+      `You clocked in on ${formatDateDisplay(open.date)} at ${formatTime(open.clockIn)} but never clocked out. Enter the time you actually left to close it out.`;
+    document.getElementById('internResolveStaleBtn').onclick = ()=>{
+      const t = document.getElementById('internStaleTimeInput').value;
+      resolveStaleSession(open.id, t);
+    };
+    stopLiveTimer();
+    return;
+  }
+
+  if (open && open.date === todayStr()){
+    pill.classList.add('status-in'); pillText.textContent = 'Clocked In';
+    actionBtn.textContent = 'Clock Out';
+    actionBtn.className = 'btn btn-danger arch-btn';
+    actionBtn.onclick = clockOut;
+    timerBox.classList.remove('hidden');
+    document.getElementById('internClockTimer').innerHTML = `Since ${formatTime(open.clockIn)} · <span class="big" id="internClockTimerValue">0h 00m</span>`;
+    startLiveTimer(open.clockIn);
+    return;
+  }
+
+  stopLiveTimer();
+  const today = getTodayRecord(name);
+  if (today && today.clockOut){
+    pill.classList.add('status-done'); pillText.textContent = 'Shift Complete';
+    actionBtn.classList.add('hidden');
+    summaryBox.classList.remove('hidden');
+    summaryBox.innerHTML = `${formatTime(today.clockIn)}<span class="arrow">→</span>${formatTime(today.clockOut)} &nbsp;·&nbsp; ${formatDuration(today.totalHours)} worked`;
+    return;
+  }
+
+  pill.classList.add('status-ready'); pillText.textContent = 'Ready to Clock In';
+  actionBtn.textContent = 'Clock In';
+  actionBtn.className = 'btn btn-primary arch-btn';
+  actionBtn.onclick = clockIn;
+}
+
+function updateInternStats(name){
+  document.getElementById('internStatToday').textContent = formatDuration(getTodayHoursLive(name));
+  document.getElementById('internStatWeek').textContent = formatDuration(getWeekTotal(name));
+  document.getElementById('internStatMonth').textContent = formatDuration(getMonthTotal(name));
+}
+
+function getFilteredRange(rangeSelectEl, startEl, endEl){
+  const val = rangeSelectEl.value;
+  if (val==='week') return getWeekRange();
+  if (val==='month') return getMonthRange();
+  if (val==='today') return { start: todayStr(), end: todayStr() };
+  if (val==='custom') return { start: startEl.value || '0000-01-01', end: endEl.value || '9999-12-31' };
+  return { start:'0000-01-01', end:'9999-12-31' };
+}
+
+function applyInternFilters(){
+  const name = state.currentUser.name;
+  const rangeSel = document.getElementById('internFilterRangeSelect');
+  const startEl = document.getElementById('internFilterStartDate');
+  const endEl = document.getElementById('internFilterEndDate');
+  const {start,end} = getFilteredRange(rangeSel, startEl, endEl);
+  const records = getInternRecords(name).filter(r=>inRange(r.date, start, end));
+  const tbody = document.getElementById('internHistoryTableBody');
+
+  if (!records.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No records in this range yet. Clock in above to start your first entry.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = records.map(r=>`
+    <tr class="clickable" data-id="${r.id}">
+      <td>${formatDateShort(r.date)}</td>
+      <td class="cell-time">${formatTime(r.clockIn)}</td>
+      <td class="cell-time">${r.clockOut ? formatTime(r.clockOut) : '<span class="badge badge-candle">In progress</span>'}</td>
+      <td class="cell-hours">${r.clockOut ? formatDuration(r.totalHours) : '—'}</td>
+      <td class="truncate">${escapeHtml(r.tasksCompleted) || '<span style="color:var(--ink-faint);">—</span>'}</td>
+      <td>${r.logSubmitted ? '<span class="badge badge-sage">Logged</span>' : '<span class="badge badge-faint">Pending</span>'}</td>
+    </tr>
+  `).join('');
+
+  Array.from(tbody.querySelectorAll('tr[data-id]')).forEach(tr=>{
+    tr.addEventListener('click', ()=> openWorklogModal(tr.getAttribute('data-id')));
+  });
+}
+
+function renderInternChart(name){
+  if (typeof Chart === 'undefined') return;
+  const {start} = getWeekRange();
+  const [y,m,d] = start.split('-').map(Number);
+  const monday = new Date(y,m-1,d);
+  const labels = [], data = [];
+  for (let i=0;i<7;i++){
+    const day = new Date(monday); day.setDate(monday.getDate()+i);
+    const ds = dateStrFrom(day);
+    labels.push(day.toLocaleDateString('en-US',{weekday:'short'}));
+    const rec = state.records.find(r=>r.internName===name && r.date===ds);
+    let hrs = 0;
+    if (rec){ hrs = rec.clockOut ? rec.totalHours : (rec.clockIn ? calcHours(rec.clockIn, Date.now()) : 0); }
+    data.push(Number(hrs.toFixed(2)));
+  }
+  const ctx = document.getElementById('internChartCanvas');
+  if (state.charts.intern) state.charts.intern.destroy();
+  state.charts.intern = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ label:'Hours', data, backgroundColor:'#6C5A96', borderRadius:6, maxBarThickness:36 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> formatDuration(ctx.parsed.y) } } },
+      scales:{ y:{ beginAtZero:true, grid:{color:'#E3E6F0'}, ticks:{color:'#6B6980'} }, x:{ grid:{display:false}, ticks:{color:'#6B6980'} } }
+    }
+  });
+}
+
+// ---------- ADMIN VIEW RENDERING ----------
+function renderAdminView(){
+  updateAdminStats();
+  populateAdminSelects();
+  applyAdminFilters();
+  renderAdminChart();
+  renderInternManageList();
+}
+
+function updateAdminStats(){
+  document.getElementById('adminStatTotalInterns').textContent = state.interns.length;
+  const clockedIn = state.interns.filter(i=>isInternClockedIn(i.name)).length;
+  document.getElementById('adminStatClockedIn').textContent = clockedIn;
+  const {start:ws,end:we} = getWeekRange();
+  const {start:ms,end:me} = getMonthRange();
+  let weekHours = sumHours(state.records.filter(r=>r.clockOut && inRange(r.date,ws,we)));
+  let monthHours = sumHours(state.records.filter(r=>r.clockOut && inRange(r.date,ms,me)));
+  state.interns.forEach(i=>{ weekHours += liveContribution(i.name, ws, we); monthHours += liveContribution(i.name, ms, me); });
+  document.getElementById('adminStatWeekHours').textContent = formatDuration(weekHours);
+  document.getElementById('adminStatMonthHours').textContent = formatDuration(monthHours);
+}
+
+function populateAdminSelects(){
+  const internOptions = state.interns.map(i=>({value:i.name, label:i.name}));
+  populateSelectPreservingValue(document.getElementById('adminFilterInternSelect'), [{value:'all',label:'All Interns'}, ...internOptions], true);
+  populateSelectPreservingValue(document.getElementById('adminReportInternSelect'), internOptions.length ? internOptions : [{value:'',label:'No interns yet'}], true);
+}
+
+function applyAdminFilters(){
+  const internVal = document.getElementById('adminFilterInternSelect').value || 'all';
+  const rangeSel = document.getElementById('adminFilterRangeSelect');
+  const startEl = document.getElementById('adminFilterStartDate');
+  const endEl = document.getElementById('adminFilterEndDate');
+  const {start,end} = getFilteredRange(rangeSel, startEl, endEl);
+  const search = (document.getElementById('adminFilterSearchInput').value || '').trim().toLowerCase();
+
+  let records = state.records.filter(r=> inRange(r.date, start, end));
+  if (internVal !== 'all') records = records.filter(r=>r.internName===internVal);
+  if (search) records = records.filter(r=> (r.tasksCompleted||'').toLowerCase().includes(search) || (r.notes||'').toLowerCase().includes(search));
+  records.sort((a,b)=> b.date.localeCompare(a.date) || a.internName.localeCompare(b.internName));
+
+  const tbody = document.getElementById('adminRecordsTableBody');
+  document.getElementById('adminFilterSummary').textContent = `${records.length} record${records.length===1?'':'s'} · ${formatDuration(sumHours(records.filter(r=>r.clockOut)))} total`;
+
+  if (!records.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No records match these filters yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = records.map(r=>{
+    const combined = [r.tasksCompleted, r.notes ? ('Notes: '+r.notes) : ''].filter(Boolean).join(' — ');
+    return `
+    <tr data-id="${r.id}">
+      <td>${formatDateShort(r.date)}</td>
+      <td>${escapeHtml(r.internName)}</td>
+      <td class="cell-time">${formatTime(r.clockIn)}</td>
+      <td class="cell-time">${r.clockOut ? formatTime(r.clockOut) : '<span class="badge badge-candle">In progress</span>'}</td>
+      <td class="cell-hours">${r.clockOut ? formatDuration(r.totalHours) : '—'}</td>
+      <td class="truncate" data-expand="1">${escapeHtml(combined) || '<span style="color:var(--ink-faint);">—</span>'}</td>
+      <td><div class="row-actions"><button type="button" class="icon-btn delete-record-btn" data-id="${r.id}" title="Delete record">✕</button></div></td>
+    </tr>`;
+  }).join('');
+
+  Array.from(tbody.querySelectorAll('tr[data-id]')).forEach(tr=>{
+    tr.addEventListener('click', (e)=>{
+      if (e.target.closest('.delete-record-btn')) return;
+      tr.classList.toggle('expanded');
+    });
+  });
+  Array.from(tbody.querySelectorAll('.delete-record-btn')).forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); deleteRecord(btn.getAttribute('data-id')); });
+  });
+}
+
+async function deleteRecord(id){
+  if (!confirm('Delete this attendance record? This cannot be undone.')) return;
+  await refreshRecordsOnly();
+  state.records = state.records.filter(r=>r.id!==id);
+  await persistRecords();
+  showToast('Record deleted.', 'success');
+  renderAdminView();
+}
+
+function renderAdminChart(){
+  if (typeof Chart === 'undefined') return;
+  const rangeVal = document.getElementById('adminChartRangeSelect').value;
+  const {start,end} = rangeVal==='month' ? getMonthRange() : getWeekRange();
+  const labels = state.interns.map(i=>i.name);
+  const data = state.interns.map(i=> Number(sumHours(getInternRecords(i.name).filter(r=>r.clockOut && inRange(r.date,start,end))).toFixed(2)) );
+
+  const ctx = document.getElementById('adminChartCanvas');
+  if (state.charts.admin) state.charts.admin.destroy();
+  if (!labels.length){ return; }
+  state.charts.admin = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ label:'Hours', data, backgroundColor:'#6D93C4', borderRadius:6, maxBarThickness:40 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> formatDuration(ctx.parsed.y) } } },
+      scales:{ y:{ beginAtZero:true, grid:{color:'#E3E6F0'}, ticks:{color:'#6B6980'} }, x:{ grid:{display:false}, ticks:{color:'#6B6980'} } }
+    }
+  });
+}
+
+function renderInternManageList(){
+  const wrap = document.getElementById('adminInternManageList');
+  if (!state.interns.length){
+    wrap.innerHTML = '<p class="empty-note">No interns added yet.</p>';
+    return;
+  }
+  const sorted = [...state.interns].sort((a,b)=>a.name.localeCompare(b.name));
+  wrap.innerHTML = sorted.map(i=>{
+    const recCount = getInternRecords(i.name).length;
+    const live = isInternClockedIn(i.name);
+    return `
+    <div class="intern-manage-item">
+      <div>
+        <span class="name">${escapeHtml(i.name)}</span>${live ? '<span class="badge-live">Clocked In</span>' : ''}
+        <div class="meta">Joined ${formatDateShort(i.joinedDate)} · ${recCount} record${recCount===1?'':'s'}</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm remove-intern-btn" data-name="${escapeHtml(i.name)}">Remove</button>
+    </div>`;
+  }).join('');
+  Array.from(wrap.querySelectorAll('.remove-intern-btn')).forEach(btn=>{
+    btn.addEventListener('click', ()=> removeIntern(btn.getAttribute('data-name')));
+  });
+}
+
+async function addInternAdmin(name){
+  name = (name||'').trim();
+  if (!name){ showToast('Enter a name to add an intern.', 'warning'); return; }
+  await refreshInternsOnly();
+  if (findInternByName(name)){ showToast(name + ' is already on the roster.', 'warning'); return; }
+  state.interns.push({ name, joinedDate: todayStr() });
+  await persistInterns();
+  document.getElementById('adminNewInternInput').value = '';
+  showToast(name + ' added to the roster.', 'success');
+  renderAdminView();
+}
+
+async function removeIntern(name){
+  if (!confirm(`Remove ${name} from the active roster? Their attendance history will be kept.`)) return;
+  await refreshInternsOnly();
+  state.interns = state.interns.filter(i=>i.name!==name);
+  await persistInterns();
+  showToast(name + ' removed from the roster.', 'success');
+  renderAdminView();
+}
+
+async function changeAdminPassword(newPass){
+  newPass = (newPass||'').trim();
+  if (newPass.length < 4){ document.getElementById('adminChangePasswordMsg').textContent = 'Please choose a password with at least 4 characters.'; return; }
+  state.adminPassword = newPass;
+  await persistAdminConfig();
+  document.getElementById('adminNewPasswordInput').value = '';
+  document.getElementById('adminChangePasswordMsg').textContent = 'Password updated.';
+  showToast('Admin password updated.', 'success');
+}
+
+// ---------- REPORTS ----------
+function showReportModal(){ document.getElementById('reportModal').classList.remove('hidden'); }
+function closeReportModal(){ document.getElementById('reportModal').classList.add('hidden'); }
+
+function reportHeaderHtml(subtitle){
+  return `
+  <div class="report-header">
+    <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 42V22C12 15.373 17.373 10 24 10C30.627 10 36 15.373 36 22V42H12Z" fill="#6C5A96"/>
+      <circle cx="24" cy="6.5" r="2.5" fill="#C9974B"/>
+    </svg>
+    <div>
+      <h1>Rockfish Church Office</h1>
+      <p>${escapeHtml(subtitle)}</p>
+    </div>
+  </div>`;
+}
+
+function generateIndividualReport(internName, start, end){
+  const records = getInternRecords(internName).filter(r=>inRange(r.date,start,end)).sort((a,b)=>a.date.localeCompare(b.date));
+  const totalHours = sumHours(records.filter(r=>r.clockOut));
+  const rows = records.map(r=>`
+    <tr>
+      <td>${formatDateShort(r.date)}</td>
+      <td>${formatTime(r.clockIn)}</td>
+      <td>${r.clockOut ? formatTime(r.clockOut) : '—'}</td>
+      <td>${r.clockOut ? formatDuration(r.totalHours) : '—'}</td>
+      <td class="wide">${escapeHtml(r.tasksCompleted) || '—'}</td>
+    </tr>`).join('');
+  const html = `
+    ${reportHeaderHtml('Intern Attendance Report')}
+    <div class="report-meta">
+      <p><strong>Intern:</strong> ${escapeHtml(internName)}</p>
+      <p><strong>Period:</strong> ${formatDateShort(start)} – ${formatDateShort(end)}</p>
+      <p><strong>Generated:</strong> ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</p>
+    </div>
+    <table class="report-table">
+      <thead><tr><th>Date</th><th>Time In</th><th>Time Out</th><th>Hours</th><th>Tasks Completed</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="wide">No records in this period.</td></tr>'}</tbody>
+      <tfoot><tr><td colspan="3">Total Hours</td><td>${formatDuration(totalHours)}</td><td></td></tr></tfoot>
+    </table>
+    <div class="report-signatures">
+      <div class="sig-line">Intern Signature &nbsp; · &nbsp; Date</div>
+      <div class="sig-line">Supervisor Signature &nbsp; · &nbsp; Date</div>
+    </div>
+  `;
+  document.getElementById('reportPrintArea').innerHTML = html;
+  showReportModal();
+}
+
+function generateSummaryReport(start, end){
+  const rows = state.interns.map(i=>{
+    const recs = getInternRecords(i.name).filter(r=>r.clockOut && inRange(r.date,start,end));
+    return { name:i.name, days:recs.length, hours: sumHours(recs) };
+  }).sort((a,b)=> b.hours - a.hours);
+  const totalHours = rows.reduce((s,r)=>s+r.hours,0);
+  const bodyRows = rows.map(r=>`
+    <tr><td class="wide">${escapeHtml(r.name)}</td><td>${r.days}</td><td>${formatDuration(r.hours)}</td></tr>
+  `).join('');
+  const html = `
+    ${reportHeaderHtml('All-Intern Summary Report')}
+    <div class="report-meta">
+      <p><strong>Period:</strong> ${formatDateShort(start)} – ${formatDateShort(end)}</p>
+      <p><strong>Generated:</strong> ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</p>
+    </div>
+    <table class="report-table">
+      <thead><tr><th>Intern Name</th><th>Days Worked</th><th>Total Hours</th></tr></thead>
+      <tbody>${bodyRows || '<tr><td colspan="3" class="wide">No interns on the roster yet.</td></tr>'}</tbody>
+      <tfoot><tr><td>Total — All Interns</td><td></td><td>${formatDuration(totalHours)}</td></tr></tfoot>
+    </table>
+  `;
+  document.getElementById('reportPrintArea').innerHTML = html;
+  showReportModal();
+}
+
+// ---------- EVENT BINDINGS ----------
+function bindEvents(){
+  // Login tabs
+  document.getElementById('loginTabInternBtn').addEventListener('click', ()=>{
+    document.getElementById('loginTabInternBtn').classList.add('active');
+    document.getElementById('loginTabAdminBtn').classList.remove('active');
+    document.getElementById('loginInternPanel').classList.remove('hidden');
+    document.getElementById('loginAdminPanel').classList.add('hidden');
+  });
+  document.getElementById('loginTabAdminBtn').addEventListener('click', ()=>{
+    document.getElementById('loginTabAdminBtn').classList.add('active');
+    document.getElementById('loginTabInternBtn').classList.remove('active');
+    document.getElementById('loginAdminPanel').classList.remove('hidden');
+    document.getElementById('loginInternPanel').classList.add('hidden');
+  });
+
+  // Intern chip select (event delegation)
+  document.getElementById('loginInternChipList').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.intern-chip');
+    if (!chip) return;
+    handleInternLogin(chip.getAttribute('data-name'));
+  });
+  document.getElementById('loginInternSubmitBtn').addEventListener('click', ()=>{
+    handleInternLogin(document.getElementById('loginNewInternNameInput').value);
+  });
+  document.getElementById('loginNewInternNameInput').addEventListener('keydown', (e)=>{
+    if (e.key==='Enter') handleInternLogin(e.target.value);
+  });
+  document.getElementById('loginAdminSubmitBtn').addEventListener('click', ()=>{
+    handleAdminLoginAttempt(document.getElementById('loginAdminPasswordInput').value);
+  });
+  document.getElementById('loginAdminPasswordInput').addEventListener('keydown', (e)=>{
+    if (e.key==='Enter') handleAdminLoginAttempt(e.target.value);
+  });
+
+  // Intern view
+  document.getElementById('internLogoutBtn').addEventListener('click', logout);
+  document.getElementById('internFilterRangeSelect').addEventListener('change', (e)=>{
+    const custom = e.target.value==='custom';
+    document.getElementById('internFilterStartDate').classList.toggle('hidden', !custom);
+    document.getElementById('internFilterEndDate').classList.toggle('hidden', !custom);
+    applyInternFilters();
+  });
+  document.getElementById('internFilterStartDate').addEventListener('change', applyInternFilters);
+  document.getElementById('internFilterEndDate').addEventListener('change', applyInternFilters);
+
+  document.getElementById('internReportRangeSelect').addEventListener('change', (e)=>{
+    const custom = e.target.value==='custom';
+    document.getElementById('internReportStartDate').classList.toggle('hidden', !custom);
+    document.getElementById('internReportEndDate').classList.toggle('hidden', !custom);
+  });
+  document.getElementById('internGenerateReportBtn').addEventListener('click', ()=>{
+    const rangeSel = document.getElementById('internReportRangeSelect');
+    const {start,end} = getFilteredRange(rangeSel, document.getElementById('internReportStartDate'), document.getElementById('internReportEndDate'));
+    generateIndividualReport(state.currentUser.name, start, end);
+  });
+
+  // Worklog modal
+  document.getElementById('worklogSaveBtn').addEventListener('click', submitWorklog);
+  document.getElementById('worklogSkipBtn').addEventListener('click', closeWorklogModal);
+
+  // Admin view
+  document.getElementById('adminLogoutBtn').addEventListener('click', logout);
+  document.getElementById('adminFilterInternSelect').addEventListener('change', applyAdminFilters);
+  document.getElementById('adminFilterRangeSelect').addEventListener('change', (e)=>{
+    const custom = e.target.value==='custom';
+    document.getElementById('adminFilterStartDate').classList.toggle('hidden', !custom);
+    document.getElementById('adminFilterEndDate').classList.toggle('hidden', !custom);
+    applyAdminFilters();
+  });
+  document.getElementById('adminFilterStartDate').addEventListener('change', applyAdminFilters);
+  document.getElementById('adminFilterEndDate').addEventListener('change', applyAdminFilters);
+  document.getElementById('adminFilterSearchInput').addEventListener('input', applyAdminFilters);
+  document.getElementById('adminChartRangeSelect').addEventListener('change', renderAdminChart);
+
+  document.getElementById('adminAddInternBtn').addEventListener('click', ()=> addInternAdmin(document.getElementById('adminNewInternInput').value));
+  document.getElementById('adminNewInternInput').addEventListener('keydown', (e)=>{ if (e.key==='Enter') addInternAdmin(e.target.value); });
+
+  document.getElementById('adminReportTypeSelect').addEventListener('change', (e)=>{
+    document.getElementById('adminReportInternWrap').classList.toggle('hidden', e.target.value!=='individual');
+  });
+  document.getElementById('adminReportRangeSelect').addEventListener('change', (e)=>{
+    const custom = e.target.value==='custom';
+    document.getElementById('adminReportStartDate').classList.toggle('hidden', !custom);
+    document.getElementById('adminReportEndDate').classList.toggle('hidden', !custom);
+  });
+  document.getElementById('adminGenerateReportBtn').addEventListener('click', ()=>{
+    const rangeSel = document.getElementById('adminReportRangeSelect');
+    const {start,end} = getFilteredRange(rangeSel, document.getElementById('adminReportStartDate'), document.getElementById('adminReportEndDate'));
+    if (document.getElementById('adminReportTypeSelect').value==='individual'){
+      const intern = document.getElementById('adminReportInternSelect').value;
+      if (!intern){ showToast('Add an intern to the roster first.', 'warning'); return; }
+      generateIndividualReport(intern, start, end);
+    } else {
+      generateSummaryReport(start, end);
+    }
+  });
+
+  document.getElementById('adminChangePasswordBtn').addEventListener('click', ()=> changeAdminPassword(document.getElementById('adminNewPasswordInput').value));
+
+  // Report modal
+  document.getElementById('printReportBtn').addEventListener('click', ()=> window.print());
+  document.getElementById('closeReportModalBtn').addEventListener('click', closeReportModal);
+  document.querySelector('#reportModal .modal-backdrop').addEventListener('click', closeReportModal);
+  document.querySelector('#worklogModal .modal-backdrop').addEventListener('click', closeWorklogModal);
+}
+
+// ---------- INIT ----------
+async function init(){
+  await loadAllData();
+  renderLoginInternChips();
+  bindEvents();
+  switchView('login');
+}
+init();
+</script>
+</body>
+</html>
